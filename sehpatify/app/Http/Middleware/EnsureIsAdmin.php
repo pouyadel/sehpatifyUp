@@ -10,11 +10,13 @@ class EnsureIsAdmin
 {
     /**
      * Handle an incoming request.
-     *
-     * @param  Closure(Request): (Response)  $next
      */
     public function handle(Request $request, Closure $next): Response
     {
+        if (!$request->user() || $request->user()->role !== 'مدیر') {
+            abort(403, 'شما اجازه دسترسی به این بخش را ندارید.');
+        }
+
         return $next($request);
     }
 }
