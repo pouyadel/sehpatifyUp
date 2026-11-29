@@ -32,6 +32,10 @@ class PageController extends Controller
             'seo'       => array_merge($seoDefaults, array_filter($seo)),
         ]);
 
+        if (!view()->exists($view)) {
+            $view = 'player';
+        }
+
         $response = response()->view($view, $viewData);
         $response->header('Vary', 'X-Partial');
 
