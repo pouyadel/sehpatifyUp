@@ -5,10 +5,11 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Schema;
+use App\Traits\HasPersianSlug;
 
 class Track extends Model
 {
-    use HasFactory;
+    use HasFactory, HasPersianSlug;
     protected $guarded = [];
 
     protected $casts = [
@@ -82,5 +83,14 @@ class Track extends Model
     public function artist()
     {
         return $this->belongsTo(Artist::class, 'artist_id');
+    }
+    public function album()
+    {
+        return $this->belongsTo(Album::class, 'album_id');
+    }
+
+    public function genre()
+    {
+        return $this->belongsTo(Genre::class, 'genre_id');
     }
 }

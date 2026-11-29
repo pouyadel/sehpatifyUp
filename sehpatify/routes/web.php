@@ -1,7 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\PageController;
 use App\Http\Controllers\TrackController;
 use App\Http\Controllers\PlaylistController;
 use App\Http\Controllers\ArtistController;
@@ -10,14 +10,23 @@ use App\Http\Controllers\GenreController;
 use App\Http\Controllers\AlbumController;
 use App\Http\Controllers\AuthController;
 
-// ۱. صفحه اصلی پلیر
-Route::get('/', function () {
-    return view('player');
-});
+// ۱. صفحات عمومی با آدرس مجزا و سئوفرندلی (پشتیبانی از لود کامل + لود Partial برای قطع نشدن صدا)
+Route::get('/', [PageController::class, 'home'])->name('home');
+Route::get('/tracks', [PageController::class, 'tracks'])->name('tracks.index');
+Route::get('/track/{slug}', [PageController::class, 'track'])->name('tracks.show');
+Route::get('/artists', [PageController::class, 'artists'])->name('artists.index');
+Route::get('/artist/{slug}', [PageController::class, 'artist'])->name('artists.show');
+Route::get('/albums', [PageController::class, 'albums'])->name('albums.index');
+Route::get('/album/{slug}', [PageController::class, 'album'])->name('albums.show');
+Route::get('/playlists', [PageController::class, 'playlists'])->name('playlists.index');
+Route::get('/playlist/{slug}', [PageController::class, 'playlist'])->name('playlists.show');
+Route::get('/genre/{slug}', [PageController::class, 'genre'])->name('genres.show');
+Route::get('/search', [PageController::class, 'search'])->name('search');
+Route::get('/sitemap.xml', [PageController::class, 'sitemap'])->name('sitemap');
 
 // ۲. صفحه ورود و ثبت‌نام + کپچا و محافظت Anti-DDoS (Throttle)
 Route::get('/auth', [AuthController::class, 'showAuthForm'])->name('login');
-Route::get('/auth/captcha', [AuthController::class, 'getCaptcha']);
+Route::get('/auth/captcha', [AuthController::class, 'getCaptcha'])->name('captcha');
 
 Route::middleware('throttle:6,1')->group(function () {
     Route::post('/auth/register', [AuthController::class, 'register']);
@@ -40,16 +49,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/api/my-playlists/{id}/remove-track', [PlaylistController::class, 'removeTrackFromUserPlaylist']);
 });
 
-// ۴. صفحه استودیو مدیریت (فقط و فقط مخصوص ادمین‌ها)
+// ۴. صفحه استودیو مدیریت (فقط مخصوص نقش مدیر)
 Route::get('/admin', function () {
-    if (!Auth::check()) {
-        return redirect('/auth');
-    }
-    if (Auth::user()->role !== 'مدیر') {
-        return redirect('/');
-    }
     return view('admin.studio');
-})->middleware('auth');
+})->middleware('admin')->name('admin.studio');
 
 // ۵. مسیرهای API
 Route::prefix('api')->group(function () {
@@ -70,8 +73,8 @@ Route::prefix('api')->group(function () {
     Route::get('/albums', [AlbumController::class, 'index']);
     Route::get('/albums/{id}', [AlbumController::class, 'show']);
 
-    // مسیرهای مدیریت (محافظت‌شده فقط برای نقش مدیر)
-    Route::middleware('auth')->group(function () {
+    // مسیرهای مدیریت (محافظت‌شده با Middleware نقش مدیر)
+    Route::middleware('admin')->group(function () {
         Route::post('/genres', [GenreController::class, 'store']);
         Route::put('/genres/{id}', [GenreController::class, 'update']);
         Route::delete('/genres/{id}', [GenreController::class, 'destroy']);

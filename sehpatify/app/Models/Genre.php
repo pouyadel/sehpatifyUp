@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use App\Traits\HasPersianSlug;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Genre extends Model
 {
-    use HasFactory;
+    use HasFactory, HasPersianSlug;
 
     protected $fillable = ['name', 'slug', 'cover'];
 

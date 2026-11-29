@@ -2,16 +2,18 @@
 
 namespace App\Models;
 
+use App\Traits\HasPersianSlug;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Playlist extends Model
 {
-    use HasFactory;
+    use HasFactory, HasPersianSlug;
 
     protected $fillable = [
         'user_id',
         'title',
+        'slug',
         'desc',
         'cover',
         'is_public',
